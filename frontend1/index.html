@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uyir Kodai - Blood Donation Connect</title>
+
+  <style>
+    :root {
+      --crimson: #c81e3a;
+      --crimson-dark: #7a1224;
+      --crimson-deep: #4a0a16;
+      --cream: #fff8f5;
+      --card: #ffffff;
+      --ink: #2a1216;
+      --ink-soft: #7a5d61;
+      --line: #f0dedf;
+      --ok: #1e8e5a;
+      --danger: #b3261e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
+      background: #e9e1dd;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(
+        135deg,
+        var(--crimson),
+        var(--crimson-dark)
+      );
+      color: white;
+      padding: 18px 20px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand h1 {
+      font-size: 19px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background: rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-pill .num {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-pill .lbl {
+      font-size: 10.5px;
+      opacity: 0.85;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 90px;
+    }
+
+    .screen {
+      display: none;
+      padding: 18px 20px 10px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fade 0.2s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+      margin: 18px 0 10px;
+    }
+
+    .section-title:first-child {
+      margin-top: 2px;
+    }
+
+    /* CTA */
+    .cta-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .cta {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cta.primary {
+      background: var(--crimson);
+      color: white;
+    }
+
+    .cta.secondary {
+      background: white;
+      color: var(--crimson-dark);
+      border: 1.5px solid var(--line);
+    }
+
+    .cta .ico {
+      font-size: 20px;
+    }
+
+    /* Forms */
+    label.field {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 12px 0 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      font-size: 14px;
+      background: white;
+      color: var(--ink);
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--crimson);
+      outline-offset: 1px;
+    }
+
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .bg-opt {
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      font-weight: 700;
+      font-size: 13px;
+      background: white;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+
+    .bg-opt.selected {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: white;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--crimson);
+      color: white;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .bg-badge {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--crimson);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    .badge-urgent {
+      display: inline-block;
+      background: #fbe4e4;
+      color: var(--danger);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+
+    .card-actions {
+      margin-top: 9px;
+    }
+
+    .call-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--crimson);
+      background: #fbe9ea;
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Chips */
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: white;
+      border: 1.5px solid var(--line);
+      color: var(--ink-soft);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: white;
+    }
+
+    /* Empty */
+    .empty {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      background: white;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+    }
+
+    .empty .big {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    /* Bottom navigation */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      border-top: 1px solid var(--line);
+      display: flex;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .tab-btn.active {
+      color: var(--crimson);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: white;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 50;
+      max-width: 360px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 25px;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .error-box {
+      background: #fff0f0;
+      border: 1px solid #f2c5c5;
+      color: var(--danger);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="topbar">
+
+    <div class="brand">
+
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M12 2C12 2 5 11 5 15.5C5 19.09 8.13 22 12 22C15.87 22 19 19.09 19 15.5C19 11 12 2 12 2Z"
+          fill="#fff"
+        />
+      </svg>
+
+      <div>
+        <h1>Uyir Kodai</h1>
+        <p>உயிர் கொடை · Blood Donation Connect</p>
+      </div>
+
+    </div>
+
+    <div class="stat-row">
+
+      <div class="stat-pill">
+        <div class="num" id="statDonors">0</div>
+        <div class="lbl">Donors registered</div>
+      </div>
+
+      <div class="stat-pill">
+        <div class="num" id="statRequests">0</div>
+        <div class="lbl">Active requests</div>
+      </div>
+
+    </div>
+
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HOME -->
+    <section class="screen active" id="screen-home">
+
+      <h2 class="section-title">What do you need today?</h2>
+
+      <div class="cta-row">
+
+        <button class="cta primary" onclick="goTab('register')">
+          <span class="ico">❤️</span>
+          Become a donor
+        </button>
+
+        <button class="cta secondary" onclick="goTab('requestform')">
+          <span class="ico">🩸</span>
+          Request blood
+        </button>
+
+      </div>
+
+      <h2 class="section-title">Urgent requests near you</h2>
+      <div id="homeRequestsList"></div>
+
+      <h2 class="section-title">Recently joined donors</h2>
+      <div id="homeDonorsList"></div>
+
+    </section>
+
+    <!-- DONORS -->
+    <section class="screen" id="screen-donors">
+
+      <h2 class="section-title">Find a donor</h2>
+
+      <div class="chip-scroll" id="bgFilterChips"></div>
+
+      <input
+        type="text"
+        id="citySearch"
+        placeholder="Search by city or area"
+      />
+
+      <div style="margin-top:14px;" id="donorsList"></div>
+
+    </section>
+
+    <!-- REQUESTS -->
+    <section class="screen" id="screen-requests">
+
+      <h2 class="section-title">Blood requests</h2>
+
+      <div id="requestsList"></div>
+
+      <button
+        class="cta primary"
+        style="
+          width:100%;
+          margin-top:14px;
+          flex-direction:row;
+          align-items:center;
+          justify-content:center;
+        "
+        onclick="goTab('requestform')"
+      >
+        + Post a new request
+      </button>
+
+    </section>
+
+    <!-- DONOR REGISTER -->
+    <section class="screen" id="screen-register">
+
+      <h2 class="section-title">Register as a donor</h2>
+
+      <form id="donorForm">
+
+        <label class="field">Full name</label>
+        <input
+          type="text"
+          id="dName"
+          placeholder="Your name"
+          maxlength="100"
+          required
+        />
+
+        <label class="field">Phone number</label>
+        <input
+          type="tel"
+          id="dPhone"
+          placeholder="10-digit mobile number"
+          pattern="[0-9]{10}"
+          maxlength="10"
+          required
+        />
+
+        <label class="field">Blood group</label>
+        <div class="bg-grid" id="dBgGrid"></div>
+
+        <label class="field">City / area</label>
+        <input
+          type="text"
+          id="dCity"
+          placeholder="e.g. Chennai - Adyar"
+          maxlength="100"
+          required
+        />
+
+        <label class="field">Last donated</label>
+        <input type="date" id="dLastDonated" />
+
+        <button type="submit" class="submit-btn" id="donorSubmit">
+          Join as a donor
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- REQUEST FORM -->
+    <section class="screen" id="screen-requestform">
+
+      <h2 class="section-title">Post a blood request</h2>
+
+      <form id="requestForm">
+
+        <label class="field">Patient name</label>
+        <input
+          type="text"
+          id="rPatient"
+          placeholder="Patient's name"
+          maxlength="100"
+          required
+        />
+
+        <label class="field">Blood group needed</label>
+        <div class="bg-grid" id="rBgGrid"></div>
+
+        <label class="field">Hospital</label>
+        <input
+          type="text"
+          id="rHospital"
+          placeholder="Hospital name"
+          maxlength="150"
+          required
+        />
+
+        <label class="field">City / area</label>
+        <input
+          type="text"
+          id="rCity"
+          placeholder="e.g. Chennai - Velachery"
+          maxlength="100"
+          required
+        />
+
+        <label class="field">Contact number</label>
+        <input
+          type="tel"
+          id="rContact"
+          placeholder="10-digit mobile number"
+          pattern="[0-9]{10}"
+          maxlength="10"
+          required
+        />
+
+        <label class="field">Urgency</label>
+
+        <select id="rUrgency">
+          <option value="Normal">Normal</option>
+          <option value="Urgent" selected>Urgent</option>
+          <option value="Critical">Critical</option>
+        </select>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          id="requestSubmit"
+        >
+          Post request
+        </button>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="tabbar">
+
+    <button
+      class="tab-btn active"
+      data-tab="home"
+      onclick="goTab('home')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 11l9-8 9 8"/>
+        <path d="M5 10v10h14V10"/>
+      </svg>
+      Home
+    </button>
+
+    <button
+      class="tab-btn"
+      data-tab="donors"
+      onclick="goTab('donors')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="8" r="3.5"/>
+        <path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/>
+        <circle cx="17" cy="9" r="2.5"/>
+        <path d="M22 20c0-2.8-2-5-5-5.5"/>
+      </svg>
+      Donors
+    </button>
+
+    <button
+      class="tab-btn"
+      data-tab="requests"
+      onclick="goTab('requests')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C12 2 5 11 5 15.5C5 19.09 8.13 22 12 22C15.87 22 19 19.09 19 15.5C19 11 12 2 12 2Z"/>
+      </svg>
+      Requests
+    </button>
+
+    <button
+      class="tab-btn"
+      data-tab="register"
+      onclick="goTab('register')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+      </svg>
+      Register
+    </button>
+
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+
+  /* =========================================================
+     CONFIG
+  ========================================================= */
+
+  const API_BASE = "/api";
+
+  const BLOOD_GROUPS = [
+    "A+",
+    "A-",
+    "B+",
+    "B-",
+    "AB+",
+    "AB-",
+    "O+",
+    "O-"
+  ];
+
+  let donors = [];
+  let requests = [];
+
+  let dSelectedBg = "O+";
+  let rSelectedBg = "O+";
+  let currentFilterBg = "ALL";
+
+
+  /* =========================================================
+     API HELPER
+  ========================================================= */
+
+  async function api(url, options = {}) {
+
+    const response = await fetch(API_BASE + url, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      },
+      ...options
+    });
+
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.message ||
+        data.error ||
+        "Something went wrong"
+      );
+    }
+
+    return data;
+  }
+
+
+  /* =========================================================
+     LOAD DATA
+  ========================================================= */
+
+  async function loadDonors() {
+
+    try {
+
+      const data = await api("/donors");
+
+      donors = Array.isArray(data)
+        ? data
+        : (data.donors || []);
+
+    } catch (error) {
+
+      console.error(error);
+
+      donors = [];
+
+      showToast("Unable to load donors");
+
+    }
+  }
+
+
+  async function loadRequests() {
+
+    try {
+
+      const data = await api("/requests");
+
+      requests = Array.isArray(data)
+        ? data
+        : (data.requests || []);
+
+    } catch (error) {
+
+      console.error(error);
+
+      requests = [];
+
+      showToast("Unable to load requests");
+
+    }
+  }
+
+
+  async function loadStats() {
+
+    try {
+
+      const data = await api("/stats");
+
+      document.getElementById("statDonors").textContent =
+        data.donors ??
+        data.totalDonors ??
+        donors.length;
+
+      document.getElementById("statRequests").textContent =
+        data.requests ??
+        data.activeRequests ??
+        requests.length;
+
+    } catch {
+
+      document.getElementById("statDonors").textContent =
+        donors.length;
+
+      document.getElementById("statRequests").textContent =
+        requests.length;
+    }
+  }
+
+
+  /* =========================================================
+     NAVIGATION
+  ========================================================= */
+
+  function goTab(name) {
+
+    document.querySelectorAll(".screen")
+      .forEach(screen => {
+        screen.classList.remove("active");
+      });
+
+    const screen = document.getElementById(
+      "screen-" + name
+    );
+
+    if (screen) {
+      screen.classList.add("active");
+    }
+
+    document.querySelectorAll(".tab-btn")
+      .forEach(button => {
+        button.classList.remove("active");
+      });
+
+    const navName =
+      name === "requestform"
+        ? "requests"
+        : name;
+
+    const activeButton =
+      document.querySelector(
+        `.tab-btn[data-tab="${navName}"]`
+      );
+
+    if (activeButton) {
+      activeButton.classList.add("active");
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+    renderAll();
+  }
+
+
+  /* =========================================================
+     TOAST
+  ========================================================= */
+
+  function showToast(message) {
+
+    const toast =
+      document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2500);
+  }
+
+
+  /* =========================================================
+     BLOOD GROUP UI
+  ========================================================= */
+
+  function buildBgGrid(
+    containerId,
+    selectedType
+  ) {
+
+    const container =
+      document.getElementById(containerId);
+
+    container.innerHTML = "";
+
+    BLOOD_GROUPS.forEach(bg => {
+
+      const button =
+        document.createElement("button");
+
+      button.type = "button";
+
+      button.className =
+        "bg-opt" +
+        (selectedType.value === bg
+          ? " selected"
+          : "");
+
+      button.textContent = bg;
+
+      button.addEventListener("click", () => {
+
+        selectedType.value = bg;
+
+        container
+          .querySelectorAll(".bg-opt")
+          .forEach(item => {
+            item.classList.remove("selected");
+          });
+
+        button.classList.add("selected");
+
+      });
+
+      container.appendChild(button);
+
+    });
+  }
+
+
+  /* =========================================================
+     DONOR SUBMIT
+  ========================================================= */
+
+  async function submitDonor(event) {
+
+    event.preventDefault();
+
+    const button =
+      document.getElementById("donorSubmit");
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+
+    const donor = {
+
+      name:
+        document.getElementById("dName")
+          .value.trim(),
+
+      phone:
+        document.getElementById("dPhone")
+          .value.trim(),
+
+      bg:
+        dSelectedBg,
+
+      city:
+        document.getElementById("dCity")
+          .value.trim(),
+
+      lastDonated:
+        document.getElementById("dLastDonated")
+          .value || null
+    };
+
+    try {
+
+      await api("/donors", {
+        method: "POST",
+        body: JSON.stringify(donor)
+      });
+
+      showToast(
+        "Thank you! You're now registered as a donor."
+      );
+
+      document
+        .getElementById("donorForm")
+        .reset();
+
+      dSelectedBg = "O+";
+
+      buildBgGrid(
+        "dBgGrid",
+        { value: dSelectedBg }
+      );
+
+      await refreshData();
+
+      goTab("donors");
+
+    } catch (error) {
+
+      console.error(error);
+
+      showToast(
+        error.message ||
+        "Unable to register donor"
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "Join as a donor";
+
+    }
+  }
+
+
+  /* =========================================================
+     REQUEST SUBMIT
+  ========================================================= */
+
+  async function submitRequest(event) {
+
+    event.preventDefault();
+
+    const button =
+      document.getElementById("requestSubmit");
+
+    button.disabled = true;
+    button.textContent = "Posting...";
+
+    const request = {
+
+      patient:
+        document.getElementById("rPatient")
+          .value.trim(),
+
+      bg:
+        rSelectedBg,
+
+      hospital:
+        document.getElementById("rHospital")
+          .value.trim(),
+
+      city:
+        document.getElementById("rCity")
+          .value.trim(),
+
+      contact:
+        document.getElementById("rContact")
+          .value.trim(),
+
+      urgency:
+        document.getElementById("rUrgency")
+          .value
+    };
+
+    try {
+
+      await api("/requests", {
+        method: "POST",
+        body: JSON.stringify(request)
+      });
+
+      showToast(
+        "Blood request posted successfully."
+      );
+
+      document
+        .getElementById("requestForm")
+        .reset();
+
+      rSelectedBg = "O+";
+
+      buildBgGrid(
+        "rBgGrid",
+        { value: rSelectedBg }
+      );
+
+      await refreshData();
+
+      goTab("requests");
+
+    } catch (error) {
+
+      console.error(error);
+
+      showToast(
+        error.message ||
+        "Unable to post request"
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "Post request";
+
+    }
+  }
+
+
+  /* =========================================================
+     HTML ESCAPE
+  ========================================================= */
+
+  function escapeHtml(value) {
+
+    return String(value ?? "")
+      .replace(/[&<>"']/g, character => {
+
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+
+        return map[character];
+
+      });
+  }
+
+
+  /* =========================================================
+     DONOR CARD
+  ========================================================= */
+
+  function donorCardHTML(donor) {
+
+    const phone =
+      String(donor.phone || "")
+        .replace(/[^0-9+]/g, "");
+
+    return `
+      <div class="card">
+
+        <div class="bg-badge">
+          ${escapeHtml(donor.bg)}
+        </div>
+
+        <div class="card-body">
+
+          <div class="card-title">
+            ${escapeHtml(donor.name)}
+          </div>
+
+          <div class="card-sub">
+            📍 ${escapeHtml(donor.city)}
+          </div>
+
+          <div class="card-actions">
+
+            <a
+              class="call-btn"
+              href="tel:${escapeHtml(phone)}"
+            >
+              📞 Call donor
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }
+
+
+  /* =========================================================
+     REQUEST CARD
+  ========================================================= */
+
+  function requestCardHTML(request) {
+
+    const contact =
+      String(request.contact || "")
+        .replace(/[^0-9+]/g, "");
+
+    const urgent =
+      request.urgency !== "Normal"
+        ? `
+          <span class="badge-urgent">
+            ${escapeHtml(request.urgency)}
+          </span>
+        `
+        : "";
+
+    return `
+      <div class="card">
+
+        <div class="bg-badge">
+          ${escapeHtml(request.bg)}
+        </div>
+
+        <div class="card-body">
+
+          <div class="card-title">
+            ${escapeHtml(request.patient)}
+            ${urgent}
+          </div>
+
+          <div class="card-sub">
+            🏥 ${escapeHtml(request.hospital)}
+            <br>
+            📍 ${escapeHtml(request.city)}
+          </div>
+
+          <div class="card-actions">
+
+            <a
+              class="call-btn"
+              href="tel:${escapeHtml(contact)}"
+            >
+              ❤️ I can help - Call
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }
+
+
+  /* =========================================================
+     DONORS RENDER
+  ========================================================= */
+
+  function renderDonors() {
+
+    const searchInput =
+      document.getElementById("citySearch");
+
+    const cityQuery =
+      (searchInput?.value || "")
+        .trim()
+        .toLowerCase();
+
+    const filtered =
+      donors.filter(donor => {
+
+        const bloodMatch =
+          currentFilterBg === "ALL" ||
+          donor.bg === currentFilterBg;
+
+        const cityMatch =
+          String(donor.city || "")
+            .toLowerCase()
+            .includes(cityQuery);
+
+        return bloodMatch && cityMatch;
+      });
+
+    const list =
+      document.getElementById("donorsList");
+
+    if (!filtered.length) {
+
+      list.innerHTML = `
+        <div class="empty">
+
+          <span class="big">🩸</span>
+
+          No donors match this filter yet.
+
+          <br>
+
+          Try another blood group or city.
+
+        </div>
+      `;
+
+      return;
+    }
+
+    list.innerHTML =
+      filtered.map(donorCardHTML).join("");
+  }
+
+
+  /* =========================================================
+     REQUESTS RENDER
+  ========================================================= */
+
+  function renderRequests() {
+
+    const list =
+      document.getElementById("requestsList");
+
+    if (!requests.length) {
+
+      list.innerHTML = `
+        <div class="empty">
+
+          <span class="big">📋</span>
+
+          No active requests right now.
+
+        </div>
+      `;
+
+      return;
+    }
+
+    list.innerHTML =
+      requests
+        .map(requestCardHTML)
+        .join("");
+  }
+
+
+  /* =========================================================
+     HOME RENDER
+  ========================================================= */
+
+  function renderHome() {
+
+    document.getElementById(
+      "statDonors"
+    ).textContent = donors.length;
+
+    document.getElementById(
+      "statRequests"
+    ).textContent = requests.length;
+
+
+    const homeRequests =
+      document.getElementById(
+        "homeRequestsList"
+      );
+
+    const urgentRequests =
+      requests.filter(request =>
+        request.urgency === "Critical" ||
+        request.urgency === "Urgent"
+      );
+
+    const displayedRequests =
+      (urgentRequests.length
+        ? urgentRequests
+        : requests
+      ).slice(0, 2);
+
+
+    homeRequests.innerHTML =
+      displayedRequests.length
+
+        ? displayedRequests
+            .map(requestCardHTML)
+            .join("")
+
+        : `
+          <div class="empty">
+
+            <span class="big">✨</span>
+
+            No urgent requests right now.
+
+          </div>
+        `;
+
+
+    const homeDonors =
+      document.getElementById(
+        "homeDonorsList"
+      );
+
+    homeDonors.innerHTML =
+      donors.length
+
+        ? donors
+            .slice(0, 3)
+            .map(donorCardHTML)
+            .join("")
+
+        : `
+          <div class="empty">
+
+            <span class="big">👤</span>
+
+            Be the first to register as a donor.
+
+          </div>
+        `;
+  }
+
+
+  /* =========================================================
+     BLOOD FILTER
+  ========================================================= */
+
+  function buildFilterChips() {
+
+    const container =
+      document.getElementById(
+        "bgFilterChips"
+      );
+
+    container.innerHTML = "";
+
+    [
+      "ALL",
+      ...BLOOD_GROUPS
+    ].forEach(bg => {
+
+      const chip =
+        document.createElement("button");
+
+      chip.type = "button";
+
+      chip.className =
+        "chip" +
+        (
+          currentFilterBg === bg
+            ? " active"
+            : ""
+        );
+
+      chip.textContent =
+        bg === "ALL"
+          ? "All groups"
+          : bg;
+
+      chip.addEventListener(
+        "click",
+        () => {
+
+          currentFilterBg = bg;
+
+          buildFilterChips();
+
+          renderDonors();
+
+        }
+      );
+
+      container.appendChild(chip);
+
+    });
+  }
+
+
+  /* =========================================================
+     RENDER EVERYTHING
+  ========================================================= */
+
+  function renderAll() {
+
+    renderHome();
+    renderDonors();
+    renderRequests();
+
+  }
+
+
+  /* =========================================================
+     REFRESH
+  ========================================================= */
+
+  async function refreshData() {
+
+    await Promise.all([
+      loadDonors(),
+      loadRequests()
+    ]);
+
+    await loadStats();
+
+    renderAll();
+  }
+
+
+  /* =========================================================
+     INITIALIZE
+  ========================================================= */
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+      buildBgGrid(
+        "dBgGrid",
+        { value: dSelectedBg }
+      );
+
+      buildBgGrid(
+        "rBgGrid",
+        { value: rSelectedBg }
+      );
+
+      buildFilterChips();
+
+
+      document
+        .getElementById("donorForm")
+        .addEventListener(
+          "submit",
+          submitDonor
+        );
+
+
+      document
+        .getElementById("requestForm")
+        .addEventListener(
+          "submit",
+          submitRequest
+        );
+
+
+      document
+        .getElementById("citySearch")
+        .addEventListener(
+          "input",
+          renderDonors
+        );
+
+
+      await refreshData();
+
+    }
+  );
+
+</script>
+
+</body>
+</html>
