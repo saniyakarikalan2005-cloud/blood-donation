@@ -1,0 +1,13 @@
+{
+  "name": "uyir-kodai-backend",
+  "version": "1.0.0",
+  "description": "Zero-dependency REST API backend for a blood donation app",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
